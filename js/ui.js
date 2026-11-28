@@ -343,7 +343,7 @@ export function updateDrillButtonStates() {
             statusText.textContent = "Connected";
             statusText.style.color = "#00b894";
         } else {
-            btnConnect.textContent = "Connect Nova S Pro";
+            btnConnect.textContent = "Connect to Nova S Pro";
             btnConnect.classList.remove('connected');
             statusText.textContent = "Disconnected";
             statusText.style.color = "var(--text-light)";
