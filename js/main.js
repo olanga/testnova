@@ -143,6 +143,14 @@ function setupEventListeners() {
 // --- Window Binding for HTML Compatibility ---
 
 window.toggleMenu = toggleMenu;
+
+// Show or hide the on-page debug log (useful for Bluetooth problems on phones)
+window.toggleDebugLog = () => {
+    const box = document.getElementById('log');
+    if (box) box.style.display = (box.style.display === 'block') ? 'none' : 'block';
+    const menu = document.getElementById('theme-menu');
+    if (menu) menu.classList.remove('open');
+};
 window.setTheme = setTheme;
 window.switchTab = switchTab;
 

@@ -12,6 +12,12 @@ export const bleState = {
 
 let writeLock = Promise.resolve();
 
+// Human readable list of a characteristic's properties (for the debug log)
+function describeProps(c) {
+    const names = ['read', 'write', 'writeWithoutResponse', 'notify', 'indicate'];
+    return names.filter(n => c.properties && c.properties[n]).join(',') || 'none';
+}
+
 export async function connectDevice() {
     try {
         log("Scanning...");
@@ -22,17 +28,28 @@ export async function connectDevice() {
 
         bleState.device = device;
         device.addEventListener('gattserverdisconnected', onDisconnect);
+        log("Device selected");
 
         const server = await device.gatt.connect();
+        log("GATT connected");
         const service = await server.getPrimaryService(UUID_S);
+        log("Service found");
 
         const notifyChar = await service.getCharacteristic(UUID_N);
-        await notifyChar.startNotifications();
+        log("Notify char: " + describeProps(notifyChar));
+        // Listener first, then subscribe: some iOS browsers otherwise miss early notifications
         notifyChar.addEventListener('characteristicvaluechanged', onNotify);
+        await notifyChar.startNotifications();
+        log("Notifications on");
 
         bleState.writeChar = await service.getCharacteristic(UUID_W);
+        log("Write char: " + describeProps(bleState.writeChar));
+
+        // Give iOS a moment to finish subscribing before the handshake starts
+        await new Promise(r => setTimeout(r, 300));
         bleState.handshakeState = "handshake";
         sendPacket([0x07,0,0,0]);
+        log("Handshake started");
     } catch(e) {
         log("Connect Error: " + e.message);
     }
@@ -60,20 +77,26 @@ export function sendPacket(data) {
     const arr = new Uint8Array(data);
     writeLock = writeLock.then(() => {
         const char = bleState.writeChar;
+        let via, p;
         if (char.properties.write && char.writeValueWithResponse) {
-            return char.writeValueWithResponse(arr).catch(e => log("TX Error: " + e));
+            via = "withResponse"; p = char.writeValueWithResponse(arr);
         } else if (char.properties.writeWithoutResponse && char.writeValueWithoutResponse) {
-            return char.writeValueWithoutResponse(arr).catch(e => log("TX Error: " + e));
+            via = "withoutResponse"; p = char.writeValueWithoutResponse(arr);
         } else {
-            return char.writeValue(arr).catch(e => log("TX Error: " + e));
+            via = "writeValue"; p = char.writeValue(arr);
         }
+        if (bleState.handshakeState !== "ready") log(`TX ${arr.length}B ${via}`);
+        return p.catch(e => log("TX Error: " + e));
     });
     return writeLock;
 }
 
 function onNotify(e) {
-    const buf = e.target.value.buffer;
+    // Use only the bytes the DataView really covers (its buffer can be larger on some browsers)
+    const dv = e.target.value;
+    const buf = dv.buffer.slice(dv.byteOffset, dv.byteOffset + dv.byteLength);
     const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+    if (bleState.handshakeState !== "ready") log(`RX ${dv.byteLength}B (${bleState.handshakeState}) ${hex.slice(0, 12)}`);
 
     // Handshake Sequence
     if(bleState.handshakeState === "handshake") {
