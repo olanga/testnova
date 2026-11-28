@@ -38,9 +38,9 @@ export function setLastPlayed(key) {
 }
 // ------------------------------
 
-// --- Start Countdown Setting (1 - 60 s) ---
-export const COUNTDOWN_MIN = 1;
-export const COUNTDOWN_MAX = 60;
+// --- Start Countdown Setting (0 - 5 s, 0 = start immediately) ---
+export const COUNTDOWN_MIN = 0;
+export const COUNTDOWN_MAX = 5;
 export const COUNTDOWN_DEFAULT = 5;
 
 function sanitizeCountdown(val) {

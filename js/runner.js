@@ -57,7 +57,14 @@ export function startDrillSequence(drillName) {
     toggleBodyScroll(true);
     ui.overlay.classList.add('open');
     
-    // Start countdown length is user-configurable (menu setting, 1-60 s)
+    // Countdown 0 = no countdown: show GO! and start the drill immediately
+    if (countdownSeconds === 0) {
+        ui.display.textContent = "GO!";
+        beginDrillExecution();
+        return;
+    }
+
+    // Start countdown length is user-configurable (menu setting, 1-5 s)
     let count = countdownSeconds;
     ui.display.textContent = count;
     ui.label.textContent = "GET READY";

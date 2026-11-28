@@ -89,7 +89,7 @@ function setupEventListeners() {
         };
     }
 
-    // --- Start countdown setting (1 - 60 s, saved to localStorage) ---
+    // --- Start countdown setting (0 - 5 s, saved to localStorage) ---
     const inputCountdown = document.getElementById('input-countdown');
     if (inputCountdown) {
         inputCountdown.value = countdownSeconds;
