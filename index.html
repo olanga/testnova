@@ -34,7 +34,14 @@
         <div class="theme-item" onclick="setTheme('night')"><span class="color-preview" style="background:#2d3436"></span> Dark</div>
         
         <div style="border-top: 1px solid var(--border); margin: 5px 0;"></div>
-        
+        <div class="menu-title">Settings</div>
+        <div class="theme-item menu-setting">
+            <label for="input-countdown">Countdown (s)</label>
+            <input type="number" id="input-countdown" min="1" max="60" step="1" value="5" inputmode="numeric">
+        </div>
+
+        <div style="border-top: 1px solid var(--border); margin: 5px 0;"></div>
+
         <div class="theme-item" onclick="resetStats()">Reset Statistics</div>
         <div class="theme-item reset-item" onclick="factoryReset()">Factory Reset</div>
 
@@ -171,7 +178,7 @@
                     <circle class="progress" id="run-progress" cx="100" cy="100" r="90"></circle>
                 </svg>
                 <div class="center-text">
-                    <div class="count-val" id="run-display">4</div>
+                    <div class="count-val" id="run-display">5</div>
                     <div class="status-label" id="run-label">GET READY</div>
                 </div>
             </div>

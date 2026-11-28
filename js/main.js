@@ -12,7 +12,9 @@ import {
     userCustomDrills,
     currentDrills,
     saveDrillsToStorage,
-    selectedLevel 
+    selectedLevel,
+    countdownSeconds,
+    setCountdownSeconds
 } from './state.js';
 
 import { 
@@ -84,6 +86,15 @@ function setupEventListeners() {
             if(val > 5.0) val = 5.0;
             
             e.target.value = val.toFixed(1);
+        };
+    }
+
+    // --- Start countdown setting (1 - 60 s, saved to localStorage) ---
+    const inputCountdown = document.getElementById('input-countdown');
+    if (inputCountdown) {
+        inputCountdown.value = countdownSeconds;
+        inputCountdown.onchange = (e) => {
+            e.target.value = setCountdownSeconds(e.target.value);
         };
     }
 

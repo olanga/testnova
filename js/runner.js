@@ -1,4 +1,4 @@
-import { currentDrills, selectedLevel, runMode, appStats, setLastPlayed } from './state.js';
+import { currentDrills, selectedLevel, runMode, appStats, setLastPlayed, countdownSeconds } from './state.js';
 import { sendPacket, packBall, bleState } from './bluetooth.js';
 import { log, showToast, clamp, toggleBodyScroll } from './utils.js';
 import { updateStatsUI, updateLastPlayedHighlight } from './ui.js';
@@ -57,7 +57,8 @@ export function startDrillSequence(drillName) {
     toggleBodyScroll(true);
     ui.overlay.classList.add('open');
     
-    let count = 4;
+    // Start countdown length is user-configurable (menu setting, 1-60 s)
+    let count = countdownSeconds;
     ui.display.textContent = count;
     ui.label.textContent = "GET READY";
     ui.btnPause.style.display = 'none';
@@ -67,7 +68,7 @@ export function startDrillSequence(drillName) {
     void ui.progress.offsetWidth; 
     
     requestAnimationFrame(() => {
-        ui.progress.style.transition = 'stroke-dashoffset 4s linear';
+        ui.progress.style.transition = `stroke-dashoffset ${countdownSeconds}s linear`;
         ui.progress.style.strokeDashoffset = '565'; 
     });
 
