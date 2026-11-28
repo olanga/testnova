@@ -480,17 +480,6 @@ input[type="number"]:disabled { opacity: 0.5; cursor: not-allowed; color: var(--
 }
 
 /* --- FOOTER & LOGS --- */
-#status-text { 
-    text-align: center; 
-    font-size: 0.8rem; 
-    color: var(--primary); 
-    font-weight: 700; 
-    height: 20px; 
-    margin-bottom: 5px; 
-    letter-spacing: 0.5px; 
-    text-transform: uppercase; 
-}
-
 .log-box { 
     margin-top: 10px; 
     background: #2d3436; 

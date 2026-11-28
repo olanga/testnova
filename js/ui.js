@@ -334,19 +334,15 @@ export function updateDrillButtonStates() {
     });
     
     const btnConnect = document.getElementById('btn-connect');
-    const statusText = document.getElementById('status-text');
     
-    if (btnConnect && statusText) {
+    // The button text alone shows the connection state
+    if (btnConnect) {
         if (bleState.isConnected) {
-            btnConnect.textContent = "Disconnect";
+            btnConnect.textContent = "Disconnect Nova S Pro";
             btnConnect.classList.add('connected');
-            statusText.textContent = "Connected";
-            statusText.style.color = "#00b894";
         } else {
             btnConnect.textContent = "Connect to Nova S Pro";
             btnConnect.classList.remove('connected');
-            statusText.textContent = "Disconnected";
-            statusText.style.color = "var(--text-light)";
         }
     }
 }
