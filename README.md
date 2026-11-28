@@ -25,7 +25,7 @@ This tool can be used as a replacement for the original app, removing the requir
 **Requirements:**
 
   * **Android / desktop:** Chrome, Cromite or any other Chromium-based browser.
-  * **iPhone / iPad:** Only with [Bluefy](https://apps.apple.com/app/id1492822055) browser instead.
+  * **iPhone / iPad:** Only with [Bluefy](https://apps.apple.com/app/id1492822055) browser.
 
 ## Features
 
