@@ -234,7 +234,7 @@ function renderEditor() {
                             oninput="window.handleEditorInput(${stepIndex}, ${optIndex}, 2, this.value)">
                     </div>
                     <div class="editor-field">
-                        <div class="field-header"><label>Drop</label><span class="range-hint">L/R</span></div>
+                        <div class="field-header"><label>Drop</label><span class="range-hint">&minus;L/+R</span></div>
                         <input type="number" inputmode="decimal" value="${ballParams[3]}" step="0.5" min="-10" max="10"
                             onchange="window.handleEditorInput(${stepIndex}, ${optIndex}, 3, this.value)">
                     </div>
@@ -256,7 +256,7 @@ function renderEditor() {
                 <div class="card-actions">
                      <button class="btn-action btn-act-test" 
                              onclick="window.handleTestBall(${stepIndex}, ${optIndex})" 
-                             ${isConnected && isActive ? '' : 'disabled'}>Test</button>
+                             ${isConnected && isActive ? '' : 'disabled'}>Test Ball</button>
                      <button class="btn-action btn-act-clone" 
                              onclick="window.handleAddVariant(${stepIndex}, ${optIndex})">+ Variant</button>
                      <button class="btn-action btn-act-del" 

@@ -183,9 +183,11 @@ h1 {
 
 .menu-setting { justify-content: space-between; gap: 8px; cursor: default; }
 .menu-setting:hover { background: transparent; color: var(--text); }
-.menu-setting label { cursor: default; }
-.menu-setting input {
-    width: 56px;
+.menu-setting label { cursor: default; white-space: nowrap; }
+/* .theme-menu prefix: must outrank the general input[type="number"] rule further down */
+.theme-menu .menu-setting input {
+    width: 48px;
+    flex: 0 0 auto;
     padding: 4px 6px;
     border: 1px solid var(--border);
     border-radius: 8px;
