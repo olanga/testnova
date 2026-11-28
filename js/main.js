@@ -45,7 +45,8 @@ import {
     startDrillSequence, 
     stopRun, 
     togglePause,
-    skipCountdown // <--- ADDED IMPORT
+    skipCountdown, // <--- ADDED IMPORT
+    handleVisibilityChange
 } from './runner.js';
 
 import { downloadDrill } from './cloud.js';
@@ -126,6 +127,9 @@ function setupEventListeners() {
         updateStatsUI();
     });
     
+    // --- Screen Wake Lock: re-acquire when the tab becomes visible again ---
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     document.addEventListener('connection-changed', () => {
         updateDrillButtonStates();
         const editorModal = document.getElementById('editor-modal');

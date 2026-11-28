@@ -10,6 +10,43 @@ let currentCount = 0;
 let targetCount = 0;
 let remainingTime = 0;
 
+// --- Screen Wake Lock: keeps the screen on while a drill is running ---
+let wakeLockSentinel = null;
+
+export async function requestWakeLock() {
+    if (!('wakeLock' in navigator)) return;
+    try {
+        if (!wakeLockSentinel || wakeLockSentinel.released) {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', () => {
+                log("Wake Lock released");
+            });
+            log("Wake Lock acquired");
+        }
+    } catch (err) {
+        log("Wake Lock error: " + err.message);
+    }
+}
+
+export async function releaseWakeLock() {
+    if (wakeLockSentinel) {
+        try {
+            await wakeLockSentinel.release();
+        } catch (err) {
+            log("Wake Lock release error: " + err.message);
+        } finally {
+            wakeLockSentinel = null;
+        }
+    }
+}
+
+// The browser drops the lock when the tab is hidden; take it again when visible
+export function handleVisibilityChange() {
+    if (document.visibilityState === 'visible' && isRunning && !isPaused) {
+        requestWakeLock();
+    }
+}
+
 // Timers
 let pauseTimer = null;
 let countdownTimer = null;
@@ -59,6 +96,7 @@ export function startDrillSequence(drillName) {
     // --- LOCK SCROLL ON START ---
     toggleBodyScroll(true);
     ui.overlay.classList.add('open');
+    requestWakeLock();
     
     // Countdown 0 = no countdown: show GO! and start the drill immediately
     if (countdownSeconds === 0) {
@@ -115,6 +153,7 @@ export function startTestRun(drillSteps, isRandom) {
 
     toggleBodyScroll(true);
     if (ui.testOverlay) ui.testOverlay.classList.add('open');
+    requestWakeLock();
 
     // No countdown, no statistics: start right away
     runIteration();
@@ -248,6 +287,7 @@ export function handleDone() {
 export function togglePause() {
     if (isPaused) {
         isPaused = false;
+        requestWakeLock();
         ui.btnPause.textContent = "PAUSE";
         ui.btnPause.classList.remove('pulse-anim');
         
@@ -258,6 +298,7 @@ export function togglePause() {
         runIteration(); 
     } else {
         isPaused = true;
+        releaseWakeLock();
         ui.btnPause.textContent = "RESUME";
         ui.btnPause.classList.add('pulse-anim');
         clearTimeout(pauseTimer);
@@ -275,6 +316,7 @@ export function stopRun() {
     isRunning = false;
     isPaused = false;
     isTestMode = false;
+    releaseWakeLock();
     clearInterval(countdownTimer);
     clearInterval(runTimer);
     clearTimeout(pauseTimer);
