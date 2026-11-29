@@ -1,6 +1,6 @@
 import { SERVICE_UUID, UUID_S, UUID_N, UUID_W, SALT, MSG_DONE } from './constants.js';
 import { log, showToast, MD5, clamp } from './utils.js';
-import { handleDone } from './runner.js';
+import { handleDone, stopRun, isRunActive } from './runner.js';
 import { startSession } from './state.js'; // <--- ADDED IMPORT
 
 export const bleState = {
@@ -69,6 +69,8 @@ function onDisconnect() {
     
     log("Disconnected");
     showToast("Disconnected");
+    // A countdown or drill cannot continue without the robot: don't leave the overlay hanging
+    if (isRunActive()) stopRun();
     document.dispatchEvent(new CustomEvent('connection-changed'));
 }
 

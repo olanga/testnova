@@ -266,6 +266,13 @@ async function runIteration() {
 }
 
 // Callback from bluetooth.js when robot finishes
+// True while a countdown or a drill (normal or test) is on screen
+export function isRunActive() {
+    return isRunning
+        || ui.overlay.classList.contains('open')
+        || !!(ui.testOverlay && ui.testOverlay.classList.contains('open'));
+}
+
 export function handleDone() {
     if(!isRunning) return;
     
@@ -278,6 +285,8 @@ export function handleDone() {
     const pauseMs = (isNaN(pauseInput) ? 1.0 : pauseInput) * 1000;
 
     if (!isPaused) {
+         // A repeated "done" notification must not schedule a second iteration
+         clearTimeout(pauseTimer);
          pauseTimer = setTimeout(() => { 
              if(isRunning && !isPaused) runIteration(); 
          }, pauseMs);
@@ -329,7 +338,8 @@ export function stopRun() {
     if (ui.testOverlay) ui.testOverlay.classList.remove('open');
     document.querySelectorAll('.btn-drill').forEach(b => b.classList.remove('running'));
     
-    sendPacket([0x80,1,0,1]); // Stop command
+    // Stop command (rejects if the robot is already disconnected)
+    sendPacket([0x80,1,0,1]).catch(() => {});
     log("Drill Stopped");
 }
 

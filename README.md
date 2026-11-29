@@ -78,7 +78,7 @@ B;1;Drill B1;7.5;5;back;50;5;60;1
 | **Speed** | ball speed | 0 - 10 | 0.5 |
 | **Spin** | ball spin | 0 - 10 | 0.5 |
 | **Height** | Ball height | -50 (down) to 100 (up) | 1 |
-| **Drop** | Drop point | -10 (right) to 10 (left) | 0.5 |
+| **Drop** | Drop point | -10 (left) to 10 (right) | 0.5 |
 | **bpm** | balls/minute | 30 - 90 | 1 |
 | **Reps** | Repetitions | 1 - 200 | 1 |
 

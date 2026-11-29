@@ -242,13 +242,16 @@ function createButton(container, key, label, allowSort, category) {
         btn.appendChild(grip);
     }
     
-    btn.onclick = (e) => {
-        if(btn.classList.contains('dragging')) return;
-        window.handleDrillClick(key, btn);
-    };
-
     let pressTimer;
     let startX = 0, startY = 0;
+    let longPressFired = false;
+
+    btn.onclick = (e) => {
+        if(btn.classList.contains('dragging')) return;
+        // Releasing after a long press (which opened the editor) must not also start the drill
+        if (longPressFired) { longPressFired = false; return; }
+        window.handleDrillClick(key, btn);
+    };
     
     const start = (e) => {
         if (e.target.closest('.drill-grab-handle')) return;
@@ -262,13 +265,19 @@ function createButton(container, key, label, allowSort, category) {
             startY = e.clientY;
         }
 
+        longPressFired = false;
         pressTimer = setTimeout(() => {
+            longPressFired = true;
             if (navigator.vibrate) navigator.vibrate(50);
             openEditor(key);
         }, 600);
     };
 
-    const cancel = () => clearTimeout(pressTimer);
+    // The click event follows the release, so the flag is cleared a little later
+    const cancel = () => {
+        clearTimeout(pressTimer);
+        setTimeout(() => { longPressFired = false; }, 400);
+    };
 
     const move = (e) => {
         if (!pressTimer) return;
