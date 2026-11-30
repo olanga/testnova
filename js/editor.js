@@ -2,7 +2,7 @@ import { currentDrills, userCustomDrills, selectedLevel, saveDrillsToStorage } f
 import { SPIN_LIMITS, RPM_MIN, RPM_MAX } from './constants.js';
 import { sendPacket, packBall, bleState } from './bluetooth.js';
 import { showToast, clamp, toggleBodyScroll } from './utils.js';
-import { uploadDrill } from './cloud.js';
+import { uploadDrill, SHARE_SERVER_HOST } from './cloud.js';
 import { startTestRun } from './runner.js';
 
 // --- Local State ---
@@ -577,6 +577,8 @@ window.handleShareDrill = () => {
     if (!editingDrillKey || !tempDrillData) return;
     const nameEl = document.getElementById('editor-drill-name');
     document.getElementById('share-confirm-name').textContent = nameEl ? nameEl.textContent : 'Shared Drill';
+    const hostEl = document.getElementById('share-server-host');
+    if (hostEl) hostEl.textContent = SHARE_SERVER_HOST;
     document.getElementById('share-confirm-modal').classList.add('open');
 };
 
