@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Nova Drill Control</title>
+    <meta name="theme-color" content="#ff6b4a">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -128,7 +132,7 @@
 
     <div class="footer-row">
         <div id="stats-display">Balls: 0 | Drills: 0</div>
-        <div>Version 2.4.0</div>
+        <div>Version 2.4.1</div>
     </div>
     
     <div id="log" class="log-box"></div>
@@ -300,6 +304,14 @@
 </div>
 
 <script type="module" src="js/main.js"></script>
+<script>
+    // PWA: lets the browser install the app and keep it available offline
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('service-worker.js').catch(() => {});
+        });
+    }
+</script>
 
 </body>
 </html>
