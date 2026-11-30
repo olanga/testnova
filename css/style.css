@@ -505,7 +505,9 @@ input[type="number"]:disabled { opacity: 0.5; cursor: not-allowed; color: var(--
     color: var(--text-light); 
     font-weight: 600; 
     padding: 0 5px; 
+    gap: 10px;
 }
+.footer-row .app-version { white-space: nowrap; flex-shrink: 0; }
 
 /* --- SWAP BUTTON (Between Balls) --- */
 .swap-zone {

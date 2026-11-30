@@ -56,6 +56,22 @@ let startTimeout = null; // --- ADDED: Track the start delay
 let activeDrillParams = null;
 let activeDrillRandom = false;
 
+// --- TRAINING TIME: counts only while a drill is really running (not countdown, pause or test mode) ---
+let activeSince = 0;
+
+function startActiveClock() {
+    if (!isTestMode && !activeSince) activeSince = Date.now();
+}
+
+function stopActiveClock() {
+    if (!activeSince) return;
+    const seconds = (Date.now() - activeSince) / 1000;
+    activeSince = 0;
+    appStats.seconds = (appStats.seconds || 0) + seconds;
+    localStorage.setItem('nova_stats', JSON.stringify(appStats));
+    updateStatsUI();
+}
+
 // UI Elements (Cached for performance)
 const ui = {
     overlay: document.getElementById('run-overlay'),
@@ -162,6 +178,7 @@ export function startTestRun(drillSteps, isRandom) {
 export function beginDrillExecution() {
     isRunning = true;
     isPaused = false;
+    startActiveClock();
     
     // --- FIX: Increment Drill Count ONCE per session, not per rep ---
     appStats.drills += 1;
@@ -296,6 +313,7 @@ export function handleDone() {
 export function togglePause() {
     if (isPaused) {
         isPaused = false;
+        startActiveClock();
         requestWakeLock();
         ui.btnPause.textContent = "PAUSE";
         ui.btnPause.classList.remove('pulse-anim');
@@ -307,6 +325,7 @@ export function togglePause() {
         runIteration(); 
     } else {
         isPaused = true;
+        stopActiveClock();
         releaseWakeLock();
         ui.btnPause.textContent = "RESUME";
         ui.btnPause.classList.add('pulse-anim');
@@ -322,6 +341,7 @@ export function togglePause() {
 }
 
 export function stopRun() {
+    stopActiveClock();
     isRunning = false;
     isPaused = false;
     isTestMode = false;
