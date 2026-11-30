@@ -568,11 +568,27 @@ window.handleTestCombo = () => {
     startTestRun(tempDrillData, isRandom);
 };
 
-window.handleShareDrill = async () => {
+// --- SHARE DRILL (upload to the server, get a 6-character code) ---
+let lastSharedCode = null;
+let lastSharedName = '';
+
+// Step 1: explain what happens and ask before uploading anything
+window.handleShareDrill = () => {
     if (!editingDrillKey || !tempDrillData) return;
-    let drillName = "Shared Drill";
     const nameEl = document.getElementById('editor-drill-name');
-    if(nameEl) drillName = nameEl.textContent;
+    document.getElementById('share-confirm-name').textContent = nameEl ? nameEl.textContent : 'Shared Drill';
+    document.getElementById('share-confirm-modal').classList.add('open');
+};
+
+window.closeShareConfirm = () => {
+    document.getElementById('share-confirm-modal').classList.remove('open');
+};
+
+// Step 2: upload after the user confirmed, then show the code
+window.performShare = async () => {
+    if (!editingDrillKey || !tempDrillData) return;
+    const nameEl = document.getElementById('editor-drill-name');
+    const drillName = nameEl ? nameEl.textContent : 'Shared Drill';
 
     const payload = {
         name: drillName,
@@ -581,24 +597,55 @@ window.handleShareDrill = async () => {
         random: document.getElementById('chk-drill-random')?.checked || false
     };
 
-    const btn = document.querySelector('.btn-header-share');
-    const originalHtml = btn.innerHTML;
-    btn.innerHTML = '<span style="font-size:10px">...</span>'; 
+    const btn = document.getElementById('btn-share-confirm');
+    const originalText = btn.textContent;
+    btn.textContent = 'Uploading...';
     btn.disabled = true;
 
     try {
         const code = await uploadDrill(payload);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-             await navigator.clipboard.writeText(code);
-             alert(`Drill Shared Successfully!\n\nCode: ${code}\n\n(Copied to clipboard)`);
-        } else {
-             prompt("Drill Shared! Copy this code:", code);
-        }
+        lastSharedCode = code;
+        lastSharedName = drillName;
+        window.closeShareConfirm();
+        document.getElementById('share-result-name').textContent = drillName;
+        document.getElementById('share-code').textContent = code;
+        // "Send..." only where the phone offers a share sheet
+        document.getElementById('btn-share-send').style.display = navigator.share ? 'flex' : 'none';
+        document.getElementById('share-result-modal').classList.add('open');
     } catch (e) {
         console.error("Share Error:", e);
         showToast("Share failed. Check network.");
     } finally {
-        btn.innerHTML = originalHtml;
+        btn.textContent = originalText;
         btn.disabled = false;
+    }
+};
+
+window.closeShareResult = () => {
+    document.getElementById('share-result-modal').classList.remove('open');
+};
+
+window.copyShareCode = async () => {
+    if (!lastSharedCode) return;
+    try {
+        await navigator.clipboard.writeText(lastSharedCode);
+        showToast("Code copied");
+    } catch (e) {
+        // Clipboard can be blocked: the code is selectable, so the user can copy it by hand
+        showToast("Copy failed: press and hold the code");
+    }
+};
+
+window.sendShareCode = async () => {
+    if (!lastSharedCode || !navigator.share) return;
+    const appUrl = location.origin + location.pathname;
+    try {
+        await navigator.share({
+            title: 'Nova drill: ' + lastSharedName,
+            text: `Nova drill "${lastSharedName}", code: ${lastSharedCode}\n` +
+                  `In Nova Drill Control open Menu → Import Drill and enter the code.\n${appUrl}`
+        });
+    } catch (e) {
+        // Dismissing the share sheet is not an error
     }
 };
