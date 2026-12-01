@@ -245,6 +245,7 @@ async function runIteration() {
     }
 
     const balls = [];
+    let ballsThrown = 0; // a step with REPS 3 makes the robot throw 3 balls
     sequence.forEach((stepOptions, i) => {
         const chosenOption = stepOptions[Math.floor(Math.random() * stepOptions.length)];
         const tempBall = [...chosenOption];
@@ -268,11 +269,13 @@ async function runIteration() {
 
         log(`TX Ball ${i+1}: ${tempBall.join(' ')}`);
         balls.push(packBall(...tempBall));
+        const reps = Number(tempBall[5]);
+        ballsThrown += Number.isFinite(reps) ? reps : 1;
     });
 
     // --- FIX: Only increment BALLS here (not in test mode) ---
     if (!isTestMode) {
-        appStats.balls += balls.length;
+        appStats.balls += ballsThrown;
         localStorage.setItem('nova_stats', JSON.stringify(appStats));
         updateStatsUI();
     }
