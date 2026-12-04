@@ -19,7 +19,6 @@ This tool can be used as a replacement for the original app, removing the requir
   * The page can be installed like an app and also opens without an internet connection (Bluetooth to the robot still works offline).
   * **Android / Chrome:** menu ⋮ → *Install app* (or *Add to Home screen*).
   * **Desktop Chrome / Edge:** install icon in the address bar.
-  * **iPhone / iPad (Bluefy):** use the browser's *Add to Home Screen* function if it offers one, otherwise just keep the page as a bookmark.
   * When online the newest version is always loaded; the saved copy is only used when there is no connection.
 
 **Local:**
